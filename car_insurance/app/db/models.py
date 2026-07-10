@@ -230,7 +230,5 @@ class Claim(Base):
         default=datetime.utcnow, 
         nullable=False
     )
-    
-    image: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     car: Mapped["Car"] = relationship(back_populates="claims")

@@ -22,6 +22,16 @@ class PolicyService:
         car = self.car_repository.get_by_id(car_id)
         if not car:
             raise HTTPException(status_code=404, detail="Car not found")
+        
+        if self.policy_repository.has_overlapping_policies(
+            car_id=car_id, 
+            start_date=policy_data.start_date, 
+            end_date=policy_data.end_date
+        ):
+            raise HTTPException(
+                status_code=400, 
+                detail="A policy already exists for this car in the specified date range"
+            )
 
         # 2. Creăm modelul SQLAlchemy pe baza datelor validate de Pydantic
         policy = InsurancePolicy(

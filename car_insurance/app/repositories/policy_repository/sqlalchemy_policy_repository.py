@@ -33,3 +33,19 @@ class SqlAlchemyPolicyRepository:
         """Returnează toate polițele unei mașini."""
         stmt = select(InsurancePolicy).where(InsurancePolicy.car_id == car_id)
         return list(self.db.execute(stmt).scalars().all())
+    
+    def has_overlapping_policies(self, car_id: UUID, start_date: date, end_date: date) -> bool:
+        """
+        Verifică dacă există deja o poliță pentru această mașină 
+        care se suprapune cu intervalul de date dorit.
+        Două perioade (Start1, End1) și (Start2, End2) se suprapun dacă:
+        Start1 <= End2 ȘI Start2 <= End1.
+        """
+        stmt = select(InsurancePolicy).where(
+            InsurancePolicy.car_id == car_id,
+            InsurancePolicy.start_date <= end_date,
+            InsurancePolicy.end_date >= start_date
+        )
+        
+        result = self.db.execute(stmt).scalars().first()
+        return result is not None
