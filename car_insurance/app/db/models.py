@@ -136,4 +136,101 @@ class Car(Base):
     )
 
     owner: Mapped["Owner"] = relationship(back_populates="cars")
-    # TO DO: Add needed relationships
+    
+    # Relațiile adăugate pentru Policies și Claims
+    policies: Mapped[list["InsurancePolicy"]] = relationship(
+        back_populates="car",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    claims: Mapped[list["Claim"]] = relationship(
+        back_populates="car",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+class InsurancePolicy(Base):
+    __tablename__ = "insurance_policies"
+    __table_args__ = (
+        CheckConstraint(
+            "paid_amount > 0 AND paid_amount <= 1000000",
+            name="ck_policies_paid_amount",
+        ).ddl_if(dialect="postgresql"),
+        CheckConstraint(
+            "start_date >= DATE '1900-01-01' AND end_date <= DATE '2100-12-31'",
+            name="ck_policies_date_ranges",
+        ).ddl_if(dialect="postgresql"),
+        CheckConstraint(
+            "end_date >= start_date",
+            name="ck_policies_date_logic",
+        ).ddl_if(dialect="postgresql"),
+        CheckConstraint(
+            "provider IS NULL OR (length(provider) BETWEEN 1 AND 100 "
+            "AND provider ~ '^[A-Za-z0-9]+( [A-Za-z0-9]+)*$')",
+            name="ck_policies_provider_format",
+        ).ddl_if(dialect="postgresql"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, 
+        primary_key=True, 
+        default=uuid.uuid4
+    )
+    
+    car_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, 
+        ForeignKey("cars.id", ondelete="CASCADE"), 
+        nullable=False
+    )
+    
+    provider: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    start_date: Mapped[date] = mapped_column(Date, nullable=False)
+    end_date: Mapped[date] = mapped_column(Date, nullable=False)
+    paid_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False) 
+
+    car: Mapped["Car"] = relationship(back_populates="policies")
+
+
+class Claim(Base):
+    __tablename__ = "claims"
+    __table_args__ = (
+        CheckConstraint(
+            "amount > 0 AND amount <= 1000000",
+            name="ck_claims_amount",
+        ).ddl_if(dialect="postgresql"),
+        CheckConstraint(
+            "length(description) BETWEEN 1 AND 2000",
+            name="ck_claims_description_length",
+        ).ddl_if(dialect="postgresql"),
+        CheckConstraint(
+            "claim_date >= DATE '1900-01-01' AND claim_date <= CURRENT_DATE",
+            name="ck_claims_date_range",
+        ).ddl_if(dialect="postgresql"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, 
+        primary_key=True, 
+        default=uuid.uuid4
+    )
+    
+    car_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, 
+        ForeignKey("cars.id", ondelete="CASCADE"), 
+        nullable=False
+    )
+    
+    claim_date: Mapped[date] = mapped_column(Date, nullable=False)
+    description: Mapped[str] = mapped_column(String(2000), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, 
+        default=datetime.utcnow, 
+        nullable=False
+    )
+    
+    image: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    car: Mapped["Car"] = relationship(back_populates="claims")
