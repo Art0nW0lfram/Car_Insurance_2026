@@ -61,3 +61,12 @@ class PolicyService:
             date=check_date,
             valid=is_valid
         )
+    
+    def get_all_policies(self, status: str | None = None):
+        return self.policy_repository.get_all(status_filter=status)
+
+    def get_active_policy(self, car_id: UUID):
+        policy = self.policy_repository.get_active_by_car_id(car_id)
+        if not policy:
+            raise HTTPException(status_code=404, detail="No active policy found for this car")
+        return policy

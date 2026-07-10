@@ -49,3 +49,20 @@ class SqlAlchemyPolicyRepository:
         
         result = self.db.execute(stmt).scalars().first()
         return result is not None
+    
+    def get_all(self, status_filter: str | None = None) -> list[InsurancePolicy]:
+        """Aduce toate polițele, cu filtru opțional pe status."""
+        stmt = select(InsurancePolicy)
+        if status_filter:
+            stmt = stmt.where(InsurancePolicy.status == status_filter.upper())
+        return list(self.db.execute(stmt).scalars().all())
+
+    def get_active_by_car_id(self, car_id: UUID) -> InsurancePolicy | None:
+        """Găsește polița activă a unei mașini în ziua de azi."""
+        today = date.today()
+        stmt = select(InsurancePolicy).where(
+            InsurancePolicy.car_id == car_id,
+            InsurancePolicy.start_date <= today,
+            InsurancePolicy.end_date >= today
+        )
+        return self.db.execute(stmt).scalars().first()
