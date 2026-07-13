@@ -65,3 +65,16 @@ class SqlAlchemyPolicyRepository:
             InsurancePolicy.end_date >= today
         )
         return self.db.execute(stmt).scalars().first()
+    
+    def check_validity(self, car_id: str, date_to_check: date) -> bool:
+        """
+        Verifică dacă există cel puțin o poliță activă pentru mașina dată, la data respectivă.
+        Regula: policy.start_date <= date <= policy.end_date
+        """
+        valid_policy = self.db.query(InsurancePolicy).filter(
+            InsurancePolicy.car_id == car_id,
+            InsurancePolicy.start_date <= date_to_check,
+            InsurancePolicy.end_date >= date_to_check
+        ).first()
+        
+        return valid_policy is not None
