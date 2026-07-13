@@ -25,7 +25,6 @@ class SqlAlchemyPolicyRepository:
             InsurancePolicy.start_date <= check_date,
             InsurancePolicy.end_date >= check_date
         )
-        # Dacă găsim cel puțin o înregistrare, returnează True
         result = self.db.execute(stmt).scalars().first()
         return result is not None
     
