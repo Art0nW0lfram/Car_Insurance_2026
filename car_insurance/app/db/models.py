@@ -81,7 +81,7 @@ class Car(Base):
     __tablename__ = "cars"
     __table_args__ = (
         CheckConstraint(
-            "length(vin) BETWEEN 1 AND 16 AND vin ~ '^[A-Za-z0-9]+$'",
+            "length(vin) BETWEEN 1 AND 17 AND vin ~ '^[A-Za-z0-9]+$'",
             name="ck_cars_vin_format",
         ).ddl_if(dialect="postgresql"),
         CheckConstraint(
@@ -112,7 +112,7 @@ class Car(Base):
         default=uuid.uuid4,
     )
 
-    vin: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    vin: Mapped[str] = mapped_column(String(17), unique=True, nullable=False)
     make: Mapped[str | None] = mapped_column(String(150), nullable=True)
     model: Mapped[str | None] = mapped_column(String(150), nullable=True)
     year_of_manufacture: Mapped[int] = mapped_column(Integer, nullable=False)

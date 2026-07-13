@@ -20,3 +20,17 @@ class SqlAlchemyCarRepository:
         """Caută o mașină după ID-ul ei unic."""
         stmt = select(Car).where(Car.id == car_id)
         return self.db.execute(stmt).scalars().first()
+    
+    def create(self, car: Car) -> Car:
+        self.db.add(car)
+        self.db.commit()
+        self.db.refresh(car)
+        return car
+    
+    def delete(self, car_id: str) -> bool:
+        car = self.db.query(Car).filter(Car.id == car_id).first()
+        if car:
+            self.db.delete(car)
+            self.db.commit()
+            return True
+        return False
