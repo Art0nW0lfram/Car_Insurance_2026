@@ -23,7 +23,7 @@ class ValidityService:
         is_valid = self.policy_repository.check_validity(car_id, date_to_check)
 
         return InsuranceValidityResponse(
-            carId=car_id,
+            car_id=car_id,
             date=date_to_check,
             valid=is_valid
         )
