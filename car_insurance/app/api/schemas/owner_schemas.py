@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, field_validator, model_validator
 
 from app.exceptions.owner_exceptions import OwnerValidationError
-from app.utils.date_validator import DateValidator
+from app.utils.dates import DateValidator
 from app.utils.enums.driver_license_category import DriverLicenseCategory
 
 

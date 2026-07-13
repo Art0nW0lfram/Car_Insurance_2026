@@ -1,10 +1,12 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+import logging
 
 from app.exceptions.db_exceptions import register_db_exceptions
 from app.utils.custom_exception import AppException
 
+logger = logging.getLogger(__name__)
 
 async def custom_exception_handler(
         request: Request,
@@ -23,6 +25,7 @@ async def request_validation_exception_handler(
         request: Request,
         exc: RequestValidationError,
 ) -> JSONResponse:
+    logger.warning(f"Pydantic Validation Error on {request.method} {request.url} - Details: {exc.errors()}")
     return JSONResponse(
         status_code=422,
         content={

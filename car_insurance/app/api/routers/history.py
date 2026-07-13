@@ -13,4 +13,4 @@ def get_car_history(
     history_service: HistoryService = Depends(get_history_service)
 ):
     """Get car policy and claim history."""
-    return history_service.get_history(car_id=car_id, filter_type=type)
+    return history_service.get_history(car_id)
