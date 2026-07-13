@@ -1,39 +1,28 @@
-import re
 from uuid import UUID
 from datetime import date
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
-from fastapi import HTTPException
-
-# The provider must contain only letters and numbers and be separated only by one space
-_PROVIDER_PATTERN = re.compile(r"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$")
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class PolicyCreate(BaseModel):
-    provider: str | None = None
+    provider: str | None = Field(
+        None, 
+        min_length=1, 
+        max_length=150, 
+        pattern=r'^[A-Za-z0-9]+( [A-Za-z0-9]+)*$',
+        description="Only letters, numbers, and a single space between words"
+    )
     start_date: date
     end_date: date
-    paid_amount: Decimal
-
-    @field_validator("provider")
-    @classmethod
-    def validate_provider(cls, provider: str | None) -> str | None:
-        if provider is not None:
-            if not (1 <= len(provider) <= 100):
-                raise ValueError("Provider must be between 1 and 100 characters")
-            if not _PROVIDER_PATTERN.fullmatch(provider):
-                raise ValueError("Provider must contain only letters and numbers separated by a single space")
-        return provider
-
-    @field_validator("paid_amount")
-    @classmethod
-    def validate_paid_amount(cls, amount: Decimal) -> Decimal:
-        if not (0 < amount <= 1000000):
-            raise ValueError("Paid amount must be greater than 0 and less than or equal to 1,000,000")
-        return amount
+    
+    paid_amount: Decimal = Field(
+        ..., 
+        gt=0, 
+        le=1000000,
+        description="Paid amount must be > 0 and <= 1,000,000"
+    )
 
     @model_validator(mode="after")
     def validate_dates(self) -> "PolicyCreate":
-        # 1900 <= startDate, endDate <= 2100
         min_date = date(1900, 1, 1)
         max_date = date(2100, 12, 31)
 
@@ -42,7 +31,6 @@ class PolicyCreate(BaseModel):
         if not (min_date <= self.end_date <= max_date):
             raise ValueError("End date must be between 1900-01-01 and 2100-12-31")
             
-        # endDate >= startDate
         if self.end_date < self.start_date:
             raise ValueError("endDate must be greater than or equal to startDate")
             

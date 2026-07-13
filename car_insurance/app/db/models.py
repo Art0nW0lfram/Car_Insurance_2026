@@ -137,7 +137,6 @@ class Car(Base):
 
     owner: Mapped["Owner"] = relationship(back_populates="cars")
     
-    # Relațiile adăugate pentru Policies și Claims
     policies: Mapped[list["InsurancePolicy"]] = relationship(
         back_populates="car",
         cascade="all, delete-orphan",

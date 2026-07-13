@@ -2,7 +2,9 @@ from fastapi import FastAPI
 
 from app.api.routers.cars import cars_router
 from app.api.routers.licenses import licenses_router
-from app.api.routers.owners import owners_router
+from app.api.routers.claims import claims_router
+from app.api.routers.history import history_router
+from app.api.routers.owner import owners_router
 from app.exceptions.register_handlers import register_custom_exception_handlers
 from app.middleware.pagination import PaginationMiddleware
 from app.utils.logging import configure_logging
@@ -22,3 +24,5 @@ app.include_router(cars_router)
 register_custom_exception_handlers(app)
 app.include_router(health_router)
 app.include_router(policies_router)
+app.include_router(claims_router)
+app.include_router(history_router)

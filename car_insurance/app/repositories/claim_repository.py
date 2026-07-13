@@ -15,10 +15,9 @@ class SqlAlchemyClaimRepository:
             self.db.refresh(claim)
             return claim
         except Exception as e:
-            # Aici printăm cu CAPS LOCK ca să iasă în evidență în terminal
             print("\n!!! EROARE BAZA DE DATE !!!\n", str(e), "\n")
-            self.db.rollback() # Anulăm tranzacția ca să nu blocăm baza de date
-            raise e # Aruncăm eroarea mai departe
+            self.db.rollback()
+            raise e
 
     def get_by_car_id(self, car_id: UUID) -> list[Claim]:
         """Returnează toate daunele unei mașini."""

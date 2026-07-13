@@ -4,12 +4,12 @@ from app.api.schemas.owner_schemas import OwnerCreate, OwnerDetailResponse, Owne
 from app.api.schemas.pagination_schemas import PaginatedResponse
 from app.db.models import Owner
 from app.exceptions.owner_exceptions import OwnerEmailAlreadyExistsError
-from app.repositories.owner_repository.base import OwnerRepository
+from app.repositories.owner_repository import SqlAlchemyOwnerRepository
 from app.utils.enums.driver_license_category import DriverLicenseCategory
 
 
 class OwnerService:
-    def __init__(self, repository: OwnerRepository):
+    def __init__(self, repository: SqlAlchemyOwnerRepository):
         self.repository = repository
 
     def get_owners(

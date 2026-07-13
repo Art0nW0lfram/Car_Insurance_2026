@@ -7,12 +7,11 @@ from sqlalchemy.orm import Session
 from app.api.schemas.owner_schemas import OwnerUpdate
 from app.db.models import Owner
 from app.exceptions.owner_exceptions import OwnerNotFoundError
-from app.repositories.owner_repository.base import OwnerRepository
 from app.repositories.paginator import PaginationRepositoryMixin
 from app.utils.enums.driver_license_category import DriverLicenseCategory
 
 
-class SqlAlchemyOwnerRepository(PaginationRepositoryMixin, OwnerRepository):
+class SqlAlchemyOwnerRepository(PaginationRepositoryMixin):
     def __init__(self, db: Session):
         self.db = db
 
