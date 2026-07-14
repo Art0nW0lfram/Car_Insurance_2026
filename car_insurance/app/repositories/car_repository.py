@@ -34,3 +34,6 @@ class SqlAlchemyCarRepository:
             self.db.commit()
             return True
         return False
+    
+    def get_by_id(self, car_id: str) -> Car | None:
+        return self.db.query(Car).filter(Car.id == car_id).first()
