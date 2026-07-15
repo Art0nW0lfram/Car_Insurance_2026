@@ -3,6 +3,8 @@ from app.utils.enums.car_category import CarCategory
 from app.db.models import Car
 from app.api.schemas.car_schemas import CarCreate
 from fastapi import HTTPException
+from typing import Optional
+from uuid import UUID
 
 class CarService:
     def __init__(self, car_repository: SqlAlchemyCarRepository = None):
@@ -11,11 +13,8 @@ class CarService:
     def get_categories(self) -> list[str]:
         return [category.value for category in CarCategory]
 
-    def get_all_cars_with_owners(self):
-        if not self.car_repository:
-            raise ValueError("Car repository is not initialized")
-            
-        return self.car_repository.get_all_with_owners()
+    def get_all_cars_with_owners(self, owner_id: Optional[UUID] = None):
+        return self.car_repository.get_all_with_owners(owner_id=owner_id)
     
     def create_car(self, car_data: CarCreate):
         

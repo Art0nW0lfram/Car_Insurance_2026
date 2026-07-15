@@ -2,6 +2,7 @@ from uuid import UUID
 from datetime import date
 from typing import List
 from fastapi import APIRouter, Depends, Query, status, HTTPException
+from typing import List, Optional
 
 from app.api.deps import (
     get_car_service, 
@@ -33,9 +34,11 @@ def get_car_categories(car_service: CarService = Depends(get_car_service)) -> li
     return car_service.get_categories()
 
 @cars_router.get("", response_model=List[CarWithOwnerResponse])
-def get_cars_with_owners(car_service: CarService = Depends(get_car_service)):
-    """Return all cars with their current owner information."""
-    return car_service.get_all_cars_with_owners()
+def get_cars_with_owners(
+    owner_id: Optional[UUID] = None,
+    car_service: CarService = Depends(get_car_service)
+):
+    return car_service.get_all_cars_with_owners(owner_id=owner_id)
 
 @cars_router.post("", status_code=status.HTTP_201_CREATED, response_model=CarResponse)
 def create_car(

@@ -2,17 +2,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 from app.db.models import Car
 from uuid import UUID
+from typing import Optional
 
 class SqlAlchemyCarRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_all_with_owners(self) -> list[Car]:
+    def get_all_with_owners(self, owner_id: Optional[UUID] = None) -> list[Car]:
         """
-        Extrage toate mașinile din baza de date și face JOIN (joinedload) 
-        cu tabelul owners pentru a aduce și datele proprietarului într-un singur query.
+        Extrage mașinile din baza de date.
+        Dacă se oferă owner_id, filtrează rezultatele.
         """
         stmt = select(Car).options(joinedload(Car.owner))
+
+        if owner_id:
+            stmt = stmt.where(Car.owner_id == owner_id)
+
         result = self.db.execute(stmt)
         return list(result.scalars().all())
     
